@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CoPaw-Flash-9B DataAnalyst — Showcase</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" href="favicon.png">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="data.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0b0e17;
+  --bg-card:#131722;
+  --bg-card-hover:#181e2e;
+  --bg-modal:#10141f;
+  --border:#1e2538;
+  --border-hover:#2c3654;
+  --text:#e2e5ef;
+  --text-sec:#8b92ab;
+  --text-dim:#505875;
+  --accent:#3b82f6;
+  --accent-soft:rgba(59,130,246,.12);
+  --green:#22c55e;
+  --amber:#f59e0b;
+  --radius:8px;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--accent);color:#fff}
+
+/* ═══ HEADER ═══ */
+.header{
+  border-bottom:1px solid var(--border);padding:1.5rem 2rem;
+  max-width:1440px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:1rem;
+}
+.header-left{display:flex;align-items:baseline;gap:.75rem}
+.header-title{font-size:1.25rem;font-weight:600}
+.header-title span{color:var(--accent);font-weight:700}
+.header-desc{font-size:.8rem;color:var(--text-dim)}
+.header-stats{display:flex;gap:1.5rem;flex-wrap:wrap}
+.header-stat{text-align:center}
+.header-stat-val{font-size:1.1rem;font-weight:700;font-variant-numeric:tabular-nums}
+.header-stat-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-dim)}
+
+/* ═══ FILTERS ═══ */
+.filters-bar{
+  max-width:1440px;margin:0 auto;padding:.75rem 2rem;
+  display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:100;background:var(--bg);
+}
+.chip{
+  font-size:.75rem;padding:.3rem .75rem;border-radius:100px;cursor:pointer;
+  border:1px solid var(--border);background:transparent;
+  color:var(--text-sec);transition:all .15s;white-space:nowrap;
+}
+.chip:hover{border-color:var(--border-hover);color:var(--text)}
+.chip.active{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.chip-count{font-size:.65rem;opacity:.5;margin-left:2px}
+.filter-summary{font-size:.75rem;color:var(--text-dim);margin-left:auto}
+
+/* ═══ GRID ═══ */
+.main{max-width:1440px;margin:0 auto;padding:1.5rem 2rem 4rem}
+.grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1rem;
+}
+.card{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;cursor:pointer;transition:border-color .15s,background .15s;
+  position:relative;
+}
+.card:hover{border-color:var(--border-hover);background:var(--bg-card-hover)}
+.card-thumb{width:100%;height:180px;object-fit:cover;display:block;background:#0e1119;border-bottom:1px solid var(--border)}
+.card-placeholder{
+  width:100%;height:140px;display:flex;align-items:center;justify-content:center;
+  background:#0e1119;border-bottom:1px solid var(--border);
+}
+.card-placeholder svg{width:36px;height:36px;stroke:var(--text-dim);stroke-width:1.2;fill:none;opacity:.5}
+.card-body{padding:1rem 1.15rem}
+.card-cat{font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:.35rem;font-weight:500}
+.card-title{font-size:1.05rem;font-weight:600;line-height:1.3;margin-bottom:.6rem}
+.card-meta{display:flex;gap:.75rem;flex-wrap:wrap}
+.meta{font-size:.7rem;color:var(--text-dim);display:flex;align-items:center;gap:.25rem}
+.meta svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.8;fill:none}
+.status-dot{
+  position:absolute;top:.75rem;right:.75rem;width:7px;height:7px;border-radius:50%;
+}
+.status-dot.ok{background:var(--green);box-shadow:0 0 6px rgba(34,197,94,.35)}
+.status-dot.warn{background:var(--amber);box-shadow:0 0 6px rgba(245,158,11,.35)}
+
+/* ═══ MODAL ═══ */
+.overlay{
+  position:fixed;inset:0;z-index:1000;background:rgba(4,6,14,.8);
+  backdrop-filter:blur(8px);display:none;overflow-y:auto;padding:2rem 1rem;
+}
+.overlay.open{display:flex;justify-content:center;align-items:flex-start}
+.modal{
+  width:100%;max-width:960px;background:var(--bg-modal);
+  border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;margin-bottom:2rem;
+}
+.modal-head{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  padding:1.5rem 2rem 1.25rem;border-bottom:1px solid var(--border);
+  position:sticky;top:0;background:var(--bg-modal);z-index:2;
+}
+.modal-head-left{flex:1;min-width:0}
+.modal-cat{font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:.3rem;font-weight:500}
+.modal-title{font-size:1.5rem;font-weight:700;line-height:1.25;margin-bottom:.6rem}
+.modal-meta{display:flex;gap:1.25rem;flex-wrap:wrap}
+.modal-meta-item{font-size:.75rem;color:var(--text-sec);display:flex;align-items:center;gap:.3rem}
+.modal-meta-item svg{width:13px;height:13px;stroke:currentColor;stroke-width:1.8;fill:none}
+.close-btn{
+  width:32px;height:32px;border-radius:6px;border:1px solid var(--border);
+  background:transparent;color:var(--text-sec);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:1rem;
+}
+.close-btn:hover{border-color:var(--border-hover);color:var(--text);background:var(--bg-card)}
+.close-btn svg{width:14px;height:14px;stroke:currentColor;stroke-width:2;fill:none}
+.modal-body{padding:1.5rem 2rem 2rem}
+
+/* ═══ TABS ═══ */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:1.5rem}
+.tab-btn{
+  font-size:.8rem;padding:.6rem 1rem;cursor:pointer;color:var(--text-dim);
+  border:none;border-bottom:2px solid transparent;background:none;transition:all .15s;
+  font-family:inherit;
+}
+.tab-btn:hover{color:var(--text-sec)}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* ═══ REPORT ═══ */
+.report{font-size:.9rem;line-height:1.75;color:var(--text-sec)}
+.report h1,.report h2,.report h3{color:var(--text);margin:1.5rem 0 .6rem;font-weight:600}
+.report h1{font-size:1.4rem}
+.report h2{font-size:1.15rem;padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+.report h3{font-size:1rem}
+.report p{margin-bottom:.8rem}
+.report ul,.report ol{margin-bottom:.8rem;padding-left:1.5rem}
+.report li{margin-bottom:.2rem}
+.report strong{color:var(--text);font-weight:600}
+.report code{font-family:SFMono-Regular,Menlo,Consolas,monospace;font-size:.82em;background:var(--bg-card);border:1px solid var(--border);border-radius:3px;padding:.1em .35em}
+.report pre{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:1rem;overflow-x:auto;margin-bottom:1rem}
+.report pre code{background:none;border:none;padding:0;font-size:.8rem}
+.report table{width:100%;border-collapse:collapse;margin-bottom:1rem;font-size:.82rem}
+.report th{font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:var(--text-dim);text-align:left;padding:.5rem .6rem;border-bottom:2px solid var(--border)}
+.report td{padding:.45rem .6rem;border-bottom:1px solid var(--border);color:var(--text-sec)}
+.report blockquote{border-left:3px solid var(--accent);padding-left:1rem;margin:1rem 0;color:var(--text-dim);font-style:italic}
+.report hr{border:none;border-top:1px solid var(--border);margin:1.5rem 0}
+
+/* ═══ GALLERY ═══ */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.75rem}
+.gallery-item{border-radius:6px;overflow:hidden;cursor:pointer;border:1px solid var(--border);position:relative;transition:border-color .15s}
+.gallery-item:hover{border-color:var(--border-hover)}
+.gallery-item img{width:100%;display:block;background:#0e1119}
+.gallery-label{position:absolute;bottom:0;left:0;right:0;font-size:.65rem;padding:.35rem .5rem;background:linear-gradient(transparent,rgba(11,14,23,.85));color:var(--text-dim)}
+.empty-msg{font-size:.8rem;color:var(--text-dim);text-align:center;padding:2.5rem}
+
+/* ═══ CODE ═══ */
+.code-block{margin-bottom:1.25rem}
+.code-file{font-family:SFMono-Regular,Menlo,Consolas,monospace;font-size:.7rem;padding:.5rem .75rem;background:var(--bg-card-hover);border:1px solid var(--border);border-bottom:none;border-radius:6px 6px 0 0;color:var(--accent)}
+.code-src{font-family:SFMono-Regular,Menlo,Consolas,monospace;font-size:.75rem;line-height:1.65;padding:1rem;background:var(--bg-card);border:1px solid var(--border);border-radius:0 0 6px 6px;overflow-x:auto;color:var(--text-sec);max-height:480px;overflow-y:auto;white-space:pre;tab-size:4}
+
+/* ═══ LIGHTBOX ═══ */
+.lightbox{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;padding:2rem;cursor:zoom-out}
+.lightbox.open{display:flex}
+.lightbox img{max-width:95vw;max-height:92vh;border-radius:4px}
+.lightbox-x{position:absolute;top:1rem;right:1rem;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.5);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.lightbox-x svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none}
+
+/* ═══ FOOTER ═══ */
+.footer{text-align:center;padding:2rem;border-top:1px solid var(--border);font-size:.75rem;color:var(--text-dim)}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:768px){
+  .header{flex-direction:column;align-items:flex-start}
+  .header-stats{gap:1rem}
+  .grid{grid-template-columns:1fr}
+  .modal-head{padding:1.25rem}
+  .modal-body{padding:1.25rem}
+  .gallery{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div>
+    <div class="header-left">
+      <div class="header-title"><span>CoPaw-Flash-9B</span> DataAnalyst</div>
+    </div>
+    <div class="header-desc">Autonomous data analysis agent — 29 analyses across 16 domains, zero human intervention.</div>
+  </div>
+  <div class="header-stats" id="headerStats"></div>
+</header>
+
+<!-- FILTERS -->
+<div class="filters-bar" id="filters"></div>
+
+<!-- GRID -->
+<div class="main">
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-head-left">
+        <div class="modal-cat" id="mCat"></div>
+        <h2 class="modal-title" id="mTitle"></h2>
+        <div class="modal-meta" id="mMeta"></div>
+      </div>
+      <button class="close-btn" onclick="closeModal()">
+        <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="tabs" id="mTabs"></div>
+      <div id="pReport" class="tab-panel active"><div class="report" id="mReport"></div></div>
+      <div id="pGallery" class="tab-panel"><div class="gallery" id="mGallery"></div></div>
+      <div id="pCode" class="tab-panel"><div id="mCode"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lb" onclick="closeLB()">
+  <button class="lightbox-x"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  <img id="lbImg" src="" alt="">
+</div>
+
+<footer class="footer">&copy; 2026 LocoreMind. All rights reserved.</footer>
+
+<script>
+const IC = {
+  iter:'<svg viewBox="0 0 24 24"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>',
+  tok:'<svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>',
+  msg:'<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>',
+  img:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
+  chart:'<svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>',
+};
+function fmt(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(0)+'K':n.toString()}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+// Sort: has images first, then by fewer iterations; no-image cards last
+const SORTED = [...SHOWCASE_DATA].sort((a,b) => {
+  const aImg = a.images.length > 0 ? 0 : 1;
+  const bImg = b.images.length > 0 ? 0 : 1;
+  if (aImg !== bImg) return aImg - bImg;
+  if (a.completed_naturally !== b.completed_naturally) return b.completed_naturally ? 1 : -1;
+  return a.iterations - b.iterations;
+});
+
+// Header stats
+document.getElementById('headerStats').innerHTML = [
+  {v:STATS.total_cases,l:'Analyses'},
+  {v:STATS.natural_completion_rate+'%',l:'Completion'},
+  {v:STATS.avg_iterations,l:'Avg Iters'},
+  {v:fmt(STATS.total_tokens),l:'Tokens'},
+  {v:STATS.categories.length,l:'Domains'},
+].map(s=>`<div class="header-stat"><div class="header-stat-val">${s.v}</div><div class="header-stat-label">${s.l}</div></div>`).join('');
+
+// Filters
+let curFilter='All';
+function renderFilters(){
+  const el=document.getElementById('filters');
+  const cats=['All',...STATS.categories];
+  el.innerHTML=cats.map(c=>{
+    const n=c==='All'?SORTED.length:SORTED.filter(d=>d.category===c).length;
+    return `<button class="chip ${c===curFilter?'active':''}" onclick="setFilter('${c}')">${c}<span class="chip-count">${n}</span></button>`;
+  }).join('')+`<span class="filter-summary" id="fSum"></span>`;
+  updCount();
+}
+function setFilter(c){curFilter=c;renderFilters();renderGrid()}
+function updCount(){
+  const f=getF();
+  document.getElementById('fSum').textContent=f.length+' of '+SORTED.length;
+}
+function getF(){return curFilter==='All'?SORTED:SORTED.filter(d=>d.category===curFilter)}
+
+// Grid
+function renderGrid(){
+  const el=document.getElementById('grid');
+  const data=getF();
+  el.innerHTML=data.map(c=>{
+    const thumb=c.images.length>0
+      ?`<img class="card-thumb" src="${c.images[0]}" alt="${c.title}" loading="lazy">`
+      :`<div class="card-placeholder">${IC.chart}</div>`;
+    const st=c.completed_naturally?'ok':'warn';
+    return `<div class="card" onclick="openModal('${c.slug}')">
+      <div class="status-dot ${st}" title="${c.completed_naturally?'Completed':'Reached limit'}"></div>
+      ${thumb}
+      <div class="card-body">
+        <div class="card-cat">${c.category}</div>
+        <div class="card-title">${c.title}</div>
+        <div class="card-meta">
+          <span class="meta">${IC.iter}${c.iterations} iters</span>
+          <span class="meta">${IC.tok}${fmt(c.total_tokens)}</span>
+          <span class="meta">${IC.msg}${c.messages_count} msgs</span>
+          ${c.images.length?`<span class="meta">${IC.img}${c.images.length}</span>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// Modal
+function openModal(slug){
+  const c=SORTED.find(d=>d.slug===slug)||SHOWCASE_DATA.find(d=>d.slug===slug);
+  if(!c)return;
+  document.getElementById('mCat').textContent=c.category;
+  document.getElementById('mTitle').textContent=c.title;
+  const dot=c.completed_naturally
+    ?'<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:3px"></span>Completed'
+    :'<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amber);margin-right:3px"></span>Reached limit';
+  document.getElementById('mMeta').innerHTML=`
+    <span class="modal-meta-item">${IC.iter}${c.iterations} iterations</span>
+    <span class="modal-meta-item">${IC.tok}${fmt(c.total_tokens)} tokens</span>
+    <span class="modal-meta-item">${IC.msg}${c.messages_count} messages</span>
+    <span class="modal-meta-item">${dot}</span>`;
+  document.getElementById('mTabs').innerHTML=[
+    {id:'pReport',l:'Report'},
+    {id:'pGallery',l:'Gallery ('+c.images.length+')'},
+    {id:'pCode',l:'Code ('+c.scripts.length+')'},
+  ].map((t,i)=>`<button class="tab-btn ${i===0?'active':''}" onclick="swTab('${t.id}',this)">${t.l}</button>`).join('');
+  try{document.getElementById('mReport').innerHTML=marked.parse(c.report||'*No report.*')}
+  catch(e){document.getElementById('mReport').innerHTML='<pre>'+esc(c.report)+'</pre>'}
+  document.getElementById('mGallery').innerHTML=c.images.length
+    ?c.images.map(im=>{const f=im.split('/').pop();return `<div class="gallery-item" onclick="event.stopPropagation();openLB('${im}')"><img src="${im}" alt="${f}" loading="lazy"><div class="gallery-label">${f}</div></div>`}).join('')
+    :'<div class="empty-msg">No visualizations for this analysis</div>';
+  document.getElementById('mCode').innerHTML=c.scripts.length
+    ?c.scripts.map(s=>`<div class="code-block"><div class="code-file">${s.filename}</div><div class="code-src">${esc(s.code)}</div></div>`).join('')
+    :'<div class="empty-msg">No code scripts available</div>';
+  swTab('pReport',document.querySelector('.tab-btn'));
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){document.getElementById('overlay').classList.remove('open');document.body.style.overflow=''}
+function swTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(btn)btn.classList.add('active');
+}
+
+// Lightbox
+function openLB(s){document.getElementById('lbImg').src=s;document.getElementById('lb').classList.add('open')}
+function closeLB(){document.getElementById('lb').classList.remove('open');document.getElementById('lbImg').src=''}
+
+// Keyboard
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){document.getElementById('lb').classList.contains('open')?closeLB():closeModal()}
+});
+document.getElementById('overlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal()});
+
+// Init
+renderFilters();
+renderGrid();
+</script>
+</body>
+</html>
